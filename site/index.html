@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CodeGraphContext — Your codebase, as a living graph</title>
+  <link rel="stylesheet" href="assets/redwood.css">
+  <style>
+    /* Custom styles for the landing page to override documentation defaults */
+    body {
+      display: block; /* Override flex from redwood.css */
+      background: #fff;
+      margin: 0;
+      padding: 0;
+    }
+    .landing-page {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    .ln-hero {
+      padding: 100px 20px 60px;
+      text-align: center;
+      background: #fff;
+    }
+    .ln-hero h1 {
+      font-family: var(--font-heading);
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 24px;
+      letter-spacing: -2px;
+    }
+    .ln-hero h1 .red { color: #C74634; }
+    .ln-hero p {
+      font-size: 20px;
+      color: var(--color-text-secondary);
+      max-width: 650px;
+      margin: 0 auto 48px;
+      line-height: 1.6;
+    }
+    .ln-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 60px;
+      background: #C74634;
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .ln-nav__left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 20px;
+      color: #fff;
+      text-decoration: none;
+    }
+    .ln-nav__links {
+      display: flex;
+      gap: 32px;
+      align-items: center;
+    }
+    .ln-nav__links a {
+      color: rgba(255,255,255,0.9);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .ln-nav__links a:hover { color: #fff; }
+    
+    .ln-btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 12px 28px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .ln-btn--primary { background: #C74634; color: #fff; border: 1px solid #C74634; }
+    .ln-btn--primary:hover { background: #b03a2b; transform: translateY(-2px); }
+    .ln-btn--secondary { background: #fff; color: #1a1a1a; border: 1px solid var(--color-border); }
+    .ln-btn--secondary:hover { background: #f9f9f9; transform: translateY(-2px); }
+
+    .ln-anim-wrap {
+      max-width: 1200px;
+      margin: 0 auto 100px;
+      transform: scale(0.7);
+      transform-origin: center top;
+      margin-bottom: -200px;
+    }
+
+    .ln-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #fff;
+      border-top: 1px solid #eee;
+      border-bottom: 1px solid #eee;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .ln-stat { padding: 60px 20px; border-right: 1px solid #eee; text-align: center; }
+    .ln-stat:last-child { border-right: none; }
+    .ln-stat__val { font-size: 40px; font-weight: 800; color: #C74634; margin-bottom: 8px; }
+    .ln-stat__label { font-family: var(--font-mono); font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 1px; }
+
+    .ln-section--beige { background: #F6F4F0; padding: 120px 20px; }
+    .ln-container { max-width: 1200px; margin: 0 auto; }
+    .ln-split { display: flex; align-items: center; gap: 80px; }
+    .ln-split__content { flex: 1; }
+    .ln-split__label { color: #C74634; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 16px; }
+    .ln-split h2 { font-size: 48px; font-weight: 800; line-height: 1.1; margin-bottom: 24px; }
+    .ln-split p { font-size: 18px; color: #555; line-height: 1.6; margin-bottom: 32px; }
+
+    .ln-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 80px; }
+    .ln-card { background: #fff; padding: 40px; border: 1px solid #eee; border-radius: 12px; transition: transform 0.2s, box-shadow 0.2s; }
+    .ln-card:hover { transform: translateY(-8px); box-shadow: 0 12px 32px rgba(0,0,0,0.05); }
+    .ln-card__icon { width: 48px; height: 48px; background: #fff1f0; color: #C74634; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 24px; font-size: 24px; }
+    .ln-card h3 { font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+    .ln-card p { font-size: 15px; color: #666; line-height: 1.5; }
+
+    .ln-footer { background: #1a1a1a; color: #fff; padding: 80px 60px 40px; }
+    .ln-footer__top { display: flex; justify-content: space-between; margin-bottom: 60px; }
+    .ln-footer__links { display: flex; gap: 60px; }
+    .ln-footer__col h4 { color: #888; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; }
+    .ln-footer__col a { display: block; color: #fff; text-decoration: none; margin-bottom: 12px; font-size: 14px; opacity: 0.7; transition: opacity 0.2s; }
+    .ln-footer__col a:hover { opacity: 1; }
+    .ln-footer__bottom { border-top: 1px solid #333; padding-top: 40px; display: flex; justify-content: space-between; font-size: 13px; color: #666; }
+
+    @media (max-width: 900px) {
+      .ln-nav { padding: 20px; }
+      .ln-nav__links { display: none; }
+      .ln-stats { grid-template-columns: repeat(2, 1fr); }
+      .ln-split { flex-direction: column; text-align: center; }
+      .ln-grid { grid-template-columns: 1fr; }
+      .ln-hero h1 { font-size: 40px; }
+    }
+  </style>
+</head>
+<body class="landing-page">
+
+  <nav class="ln-nav">
+    <a href="index.html" class="ln-nav__left">
+      <img src="assets/logo.png" alt="Logo" style="width:28px; height:28px;">
+      CodeGraphContext
+    </a>
+    <div class="ln-nav__links">
+      <a href="getting-started/installation/index.html">Documentation</a>
+      <a href="reference/cli/index.html">CLI</a>
+      <a href="guides/bundles/index.html">Bundles</a>
+      <a href="https://github.com/CodeGraphContext/CodeGraphContext">GitHub</a>
+      <a href="getting-started/quickstart/index.html" class="ln-btn ln-btn--secondary" style="padding: 6px 16px; font-size: 13px;">Get Started &rarr;</a>
+    </div>
+  </nav>
+
+  <header class="ln-hero">
+    <div class="ln-split__label">v0.1.0 // Open Source</div>
+    <h1>Your codebase,<br>as a <span class="red">living graph</span></h1>
+    <p>Index your repository in seconds. Trace call stacks, detect dead code, and understand complex dependencies with graph-powered intelligence.</p>
+    <div class="ln-hero__actions">
+      <a href="getting-started/installation/index.html" class="ln-btn ln-btn--primary">Install the CLI</a>
+      <a href="getting-started/quickstart/index.html" class="ln-btn ln-btn--secondary">View Quickstart</a>
+    </div>
+
+    <div class="ln-anim-wrap">
+      <iframe src="code_graph_pipeline_animated.html" style="width:100%; height:800px; border:none; overflow:hidden;" scrolling="no"></iframe>
+    </div>
+  </header>
+
+  <section class="ln-stats">
+    <div class="ln-stat">
+      <div class="ln-stat__val">100%</div>
+      <div class="ln-stat__label">Open Source</div>
+    </div>
+    <div class="ln-stat">
+      <div class="ln-stat__val">10ms</div>
+      <div class="ln-stat__label">Query Latency</div>
+    </div>
+    <div class="ln-stat">
+      <div class="ln-stat__val">15+</div>
+      <div class="ln-stat__label">Languages Supported</div>
+    </div>
+    <div class="ln-stat">
+      <div class="ln-stat__val">∞</div>
+      <div class="ln-stat__label">Possibilities</div>
+    </div>
+  </section>
+
+  <section class="ln-section--beige">
+    <div class="ln-container">
+      <div class="ln-split">
+        <div class="ln-split__content">
+          <div class="ln-split__label">Interactive Analysis</div>
+          <h2>See every connection.</h2>
+          <p>Don't just read code—navigate it. Our graph engine builds a complete semantic map of your project, linking every function, class, and variable across files and modules.</p>
+          <a href="concepts/graph-model/index.html" class="ln-btn ln-btn--secondary">Explore the Graph Model</a>
+        </div>
+        <div style="flex:1.2;">
+           <iframe src="cgc_graph_flow.html" style="width:100%; height:500px; border:1px solid #eee; border-radius:12px; background:#fff; box-shadow: 0 8px 24px rgba(0,0,0,0.05);"></iframe>
+        </div>
+      </div>
+
+      <div class="ln-grid">
+        <div class="ln-card">
+          <div class="ln-card__icon">⬡</div>
+          <h3>Semantic Indexing</h3>
+          <p>Beyond simple regex. We use tree-sitter to parse your code into high-fidelity Abstract Syntax Trees.</p>
+        </div>
+        <div class="ln-card">
+          <div class="ln-card__icon">⛓</div>
+          <h3>Call Graph Tracing</h3>
+          <p>Instantly find where a function is called, even across hundreds of modules and package boundaries.</p>
+        </div>
+        <div class="ln-card">
+          <div class="ln-card__icon">🤖</div>
+          <h3>AI Ready</h3>
+          <p>Native MCP support allows you to feed your codebase's graph context directly into Claude, Cursor, or ChatGPT.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="ln-footer">
+    <div class="ln-footer__top">
+      <div class="ln-nav__left">
+        <img src="assets/logo.png" alt="Logo" style="width:28px; height:28px; filter: grayscale(1) invert(1);">
+        CodeGraphContext
+      </div>
+      <div class="ln-footer__links">
+        <div class="ln-footer__col">
+          <h4>Product</h4>
+          <a href="getting-started/installation/index.html">CLI Reference</a>
+          <a href="guides/bundles/index.html">Portable Bundles</a>
+          <a href="concepts/backends/index.html">Database Backends</a>
+        </div>
+        <div class="ln-footer__col">
+          <h4>Community</h4>
+          <a href="https://github.com/CodeGraphContext/CodeGraphContext">GitHub</a>
+          <a href="contributing/index.html">Contributing</a>
+          <a href="roadmap/index.html">Roadmap</a>
+        </div>
+      </div>
+    </div>
+    <div class="ln-footer__bottom">
+      <div>&copy; 2024-2025 CodeGraphContext. Licensed under MIT.</div>
+      <div>v0.1.0</div>
+    </div>
+  </footer>
+
+</body>
+</html>
